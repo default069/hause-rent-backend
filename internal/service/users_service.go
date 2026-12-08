@@ -11,16 +11,16 @@ import (
 )
 
 type EmployeeService struct {
-	repo *repository.EmployeeRepository
+	repo *repository.UsersRepository
 }
 
-func NewEmployeeService(repo *repository.EmployeeRepository) *EmployeeService {
+func NewEmployeeService(repo *repository.UsersRepository) *EmployeeService {
 	return &EmployeeService{repo: repo}
 }
 
 var ErrAlreadyExists = errors.New("employee with this login or phone already exists")
 
-func (s *EmployeeService) Create(input dto.Createemployee) (*models.Employees, error) {
+func (s *EmployeeService) Create(input dto.CreateUser) (*models.Users, error) {
 	if input.FullName == "" || input.Password == "" || input.Phone == "" {
 		return nil, errors.New("reqired fileds are missing")
 	}
@@ -31,7 +31,7 @@ func (s *EmployeeService) Create(input dto.Createemployee) (*models.Employees, e
 	if err != nil {
 		return nil, err
 	}
-	user := &models.Employees{
+	user := &models.Users{
 		FullName: input.FullName,
 		Password: string(hashedPassword),
 		Phone:    input.Phone,

@@ -1,0 +1,39 @@
+package handler
+
+import (
+	"errors"
+	"house-rent/internal/dto"
+	"house-rent/internal/service"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+type HauseHandler struct {
+	service *service.HauseService
+}
+
+func NewHauseHandler(service service.HauseService) *HauseHandler {
+	return &HauseHandler{service: &service}
+}
+
+func (h *HauseHandler) Create(c *gin.Context) {
+	var req dto.CreteHouse
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"errro": err.Error(),
+		})
+		return
+	}
+	hause, err := h.service.Create(req)
+	if err != nil {
+		if errors.Is(err, service.ErrAlreadyExistsHause) {
+			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusCreated, dto.ToHauseResponse(*hause))
+}

@@ -15,7 +15,7 @@ func InitPostgres()(*gorm.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("connected data base: %w",err) 
 	}
-	if err := db.AutoMigrate(&models.Employees{}); err != nil {
+	if err := db.AutoMigrate(&models.Users{}); err != nil {
 		return nil, fmt.Errorf("migrate database: %w", err)
 	}
 	return db, nil

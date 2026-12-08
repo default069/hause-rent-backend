@@ -1,0 +1,41 @@
+package service
+
+import (
+	"errors"
+	"house-rent/internal/dto"
+	"house-rent/internal/models"
+	"house-rent/internal/repository"
+
+	"gorm.io/gorm"
+)
+
+type HauseService struct {
+	repo *repository.HauseRepository
+}
+
+func NewHauseService(repo *repository.HauseRepository) *HauseService {
+	return &HauseService{repo: repo}
+}
+
+var ErrAlreadyExistsHause = errors.New("hause with this login or phone already exists")
+
+func (s *HauseService) Create(input dto.CreteHouse) (*models.Hause, error) {
+	if input.Title == "" || input.Price == 0 || input.Room == 0 || input.Img == "" {
+		return nil, errors.New("reqired fileds are missing")
+	}
+
+	hause := &models.Hause{
+		Img:          input.Img,
+		Room:         input.Room,
+		Title:        input.Title,
+		Price:        input.Price,
+		Descriptions: input.Description,
+	}
+	if err := s.repo.Create(hause); err != nil {
+		if errors.Is(err,gorm.ErrDuplicatedKey){
+			return nil, ErrAlreadyExistsHause
+		}
+		return nil, err
+	} 
+	return hause, nil
+}

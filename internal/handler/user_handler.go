@@ -18,7 +18,7 @@ func NewEmployeeHandler(service *service.EmployeeService,) *EmployeeHandler {
 }
 
 func (h *EmployeeHandler) Create(c *gin.Context) {
-	var req dto.Createemployee
+	var req dto.CreateUser
 
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{

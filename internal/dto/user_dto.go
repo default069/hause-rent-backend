@@ -2,7 +2,7 @@ package dto
 
 import "house-rent/internal/models"
 
-type Createemployee struct {
+type CreateUser struct {
 	FullName string `json:"full_name" binding:"required"`
 	Phone    string `json:"phone" binding:"required"`
 	Login    string `json:"login" binding:"required"`
@@ -10,7 +10,7 @@ type Createemployee struct {
 	Avatar   string `json:"avatar" binding:"required"`
 }
 
-type EmployeeResponse struct {
+type UserResponse struct {
 	ID       uint   `json:"id"`
 	FullName string `json:"full_name"`
 	Phone    string `json:"phone"`
@@ -19,8 +19,8 @@ type EmployeeResponse struct {
 	Avatar   string `json:"avatar"`
 }
 
-func ToEmployeeResponse(em models.Employees) EmployeeResponse {
-	return EmployeeResponse{
+func ToEmployeeResponse(em models.Users) UserResponse {
+	return UserResponse{
 		ID:       em.ID,
 		Phone:    em.Phone,
 		Login:    em.Login,
