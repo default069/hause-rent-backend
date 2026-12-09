@@ -29,3 +29,12 @@ func ToUserResponse(us models.Users) UserResponse {
 		Role:     string(us.Role),
 	}
 }
+
+// Update users
+type UpdateUserRequest struct {
+	FullName *string `json:"full_name"`
+	Phone    *string `json:"phone"`
+	Role     *string `json:"role"`
+	Password *string `json:"password"`
+	Avatar   *string `json:"avatar"`
+}

@@ -14,6 +14,10 @@ func NewUserRepository(db *gorm.DB) *UsersRepository {
 	return &UsersRepository{db: db}
 }
 
-func (r *UsersRepository) Create(employee *models.Users) error{
-	return r.db.Create(employee).Error
+func (r *UsersRepository) Create(user *models.Users) error{
+	return r.db.Create(user).Error
+}
+
+func (r *UsersRepository) Update(id uint, updates map[string]interface{}) error{
+	return r.db.Model(&models.Users{}).Where("id == ?", id).Updates(updates).Error
 }

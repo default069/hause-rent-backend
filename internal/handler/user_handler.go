@@ -10,10 +10,10 @@ import (
 )
 
 type UserHandler struct{
-	service * service.EmployeeService
+	service * service.UserService
 }
 
-func NewUserHandler(service *service.EmployeeService,) *UserHandler {
+func NewUserHandler(service *service.UserService,) *UserHandler {
 	return &UserHandler{service: service}
 }
 
@@ -39,3 +39,5 @@ func (h *UserHandler) Create(c *gin.Context) {
 	
 	c.JSON(http.StatusCreated, dto.ToUserResponse(*user))
 }
+
+//Update user date by id

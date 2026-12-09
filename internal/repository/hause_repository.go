@@ -17,3 +17,12 @@ func NewHauseRepository(db *gorm.DB) *HauseRepository {
 func (h *HauseRepository) Create(hause *models.Hause) error {
 	return h.db.Create(hause).Error
 }
+
+func (h *HauseRepository)GetByID(id uint) (*models.Hause, error) {
+	var hause models.Hause
+
+	if err :=h.db.First(&hause, id).Error; err != nil {
+		return nil, err
+	}
+	return &hause, nil
+}

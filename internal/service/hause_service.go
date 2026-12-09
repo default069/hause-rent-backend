@@ -39,3 +39,19 @@ func (s *HauseService) Create(input dto.CreteHouse) (*models.Hause, error) {
 	} 
 	return hause, nil
 }
+
+func (s *HauseService) GetByID(id uint) (dto.HauseResponse, error){
+	hs, err := s.repo.GetByID(id)
+	if err != nil {
+		return dto.HauseResponse{}, err
+	}
+
+	return dto.HauseResponse{
+		ID: hs.ID,
+		Title: hs.Title,
+		Price: hs.Price,
+		Description: hs.Descriptions,
+		Room: hs.Room,
+		Img: hs.Img,
+	}, nil 
+}

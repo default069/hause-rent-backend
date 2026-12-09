@@ -28,3 +28,13 @@ func ToHauseResponse(hause models.Hause) HauseResponse {
 		Description: hause.Descriptions,
 	}
 }
+
+// Get Hause by ID
+type HauseByID struct {
+	ID          *uint   `json:"id"`
+	Img         *string `json:"img"`
+	Room        *int    `json:"room"`
+	Title       *string `json:"title"`
+	Price       *int    `json:"price"`
+	Description *string `json:"description"`
+}

@@ -10,17 +10,17 @@ import (
 	"gorm.io/gorm"
 )
 
-type EmployeeService struct {
+type UserService struct {
 	repo *repository.UsersRepository
 }
 
-func NewEmployeeService(repo *repository.UsersRepository) *EmployeeService {
-	return &EmployeeService{repo: repo}
+func NewEmployeeService(repo *repository.UsersRepository) *UserService {
+	return &UserService{repo: repo}
 }
 
 var ErrAlreadyExists = errors.New("employee with this login or phone already exists")
 
-func (s *EmployeeService) Create(input dto.CreateUser) (*models.Users, error) {
+func (s *UserService) Create(input dto.CreateUser) (*models.Users, error) {
 	if input.FullName == "" || input.Password == "" || input.Phone == "" {
 		return nil, errors.New("reqired fileds are missing")
 	}
@@ -45,4 +45,42 @@ func (s *EmployeeService) Create(input dto.CreateUser) (*models.Users, error) {
 		return nil,err
 	}
 	return user, nil
+}
+
+//UpdateUser date
+func (s *UserService)UserUpdate(id uint,input  dto.UpdateUserRequest) error{
+	userUpdates := make(map[string]interface{})
+
+	if input.FullName != nil {
+		userUpdates["full_name"] = *input.FullName
+	}
+	if input.Phone != nil {
+		userUpdates["phone"] = *input.Phone
+	}
+	if input.Password != nil {
+		userUpdates["password"] = *input.Password
+	}
+	if input.Role != nil {
+		userUpdates["role"] = *input.Role
+	}
+	if input.Avatar != nil {
+		userUpdates["avatar"] = *input.Avatar
+	}
+	if len(userUpdates) == 0 {
+		return errors.New("no fields to update")
+	}
+	return s.repo.Update(id, userUpdates)
+}
+
+//update Profile Avatar photo
+func (s *UserService) UpdateProfileAvatar(id uint, input dto.UpdateUserRequest) error{
+	updates := make(map[string]interface{})
+
+	if input.Avatar != nil {
+		updates["avatar"] = *input.Avatar
+	}
+	if len(updates) == 0 {
+		return errors.New("no fields to update")
+	}
+	return s.repo.Update(id, updates)
 }

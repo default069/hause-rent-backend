@@ -19,5 +19,6 @@ func Register(
 	{
 		api.POST("/user-create", userHandler.Create)
 		api.POST("/hause-create", hauseHandler.Create)
+		api.GET("/hause/:id", hauseHandler.GetById)
 	}
 }
