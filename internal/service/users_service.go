@@ -72,6 +72,23 @@ func (s *UserService)UserUpdate(id uint,input  dto.UpdateUserRequest) error{
 	return s.repo.Update(id, userUpdates)
 }
 
+//get by id user date
+func (s *UserService)GetById(id uint)(dto.UserResponse, error){
+	us, err := s.repo.GetbyId(id)
+	if err != nil {
+		return dto.UserResponse{},err
+	}
+	return dto.UserResponse{
+		ID: us.ID,
+		FullName: us.FullName,
+		Phone: us.Phone,
+		Role: string(us.Role),
+		Login: us.Login,
+		Avatar: us.Avatar,
+	},nil
+}
+
+
 //update Profile Avatar photo
 func (s *UserService) UpdateProfileAvatar(id uint, input dto.UpdateUserRequest) error{
 	updates := make(map[string]interface{})

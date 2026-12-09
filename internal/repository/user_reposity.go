@@ -21,3 +21,12 @@ func (r *UsersRepository) Create(user *models.Users) error{
 func (r *UsersRepository) Update(id uint, updates map[string]interface{}) error{
 	return r.db.Model(&models.Users{}).Where("id == ?", id).Updates(updates).Error
 }
+
+func (r *UsersRepository) GetbyId(id uint) (*models.Users, error) {
+	var ur  models.Users
+
+	if err := r.db.First(&ur, id).Error; err != nil {
+		return nil, err
+	}
+	return &ur, nil
+}
