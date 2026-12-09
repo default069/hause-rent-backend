@@ -2,8 +2,8 @@ package handler
 
 import (
 	"errors"
-	"house-rent/internal/dto"
-	"house-rent/internal/service"
+	"hause-rent/internal/dto"
+	"hause-rent/internal/service"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

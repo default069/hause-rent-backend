@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"house-rent/internal/models"
+	"hause-rent/internal/models"
 
 	"gorm.io/gorm"
 )
@@ -10,7 +10,7 @@ type UsersRepository struct {
 	db * gorm.DB
 }
 
-func NewEmployeeRepository(db *gorm.DB) *UsersRepository {
+func NewUserRepository(db *gorm.DB) *UsersRepository {
 	return &UsersRepository{db: db}
 }
 

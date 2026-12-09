@@ -11,8 +11,8 @@ type Hause struct {
 	Title        string         `gorm:"type:varchar(300);not null" json:"title"`
 	Price        int            `gorm:"not null" json:"price"`
 	Room         int            `gorm:"not null" json:"room"`
-	Img          string         `grom:"type:varcha(300);not null" json:"img"`
-	Descriptions string         `gorm:"type:varcha(1500);not null" json:"descriptions"`
+	Img          string         `gorm:"type:varchar(300);not null" json:"img"`
+	Descriptions string         `gorm:"type:varchar(1500);not null" json:"descriptions"`
 	
 	CretedAt     time.Time      `json:"created_at"`
 	UpdatedAt    time.Time      `json:"update_at"`

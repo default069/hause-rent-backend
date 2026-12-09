@@ -2,7 +2,7 @@ package database
 
 import (
 	"fmt"
-	"house-rent/internal/models"
+	"hause-rent/internal/models"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -15,7 +15,7 @@ func InitPostgres()(*gorm.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("connected data base: %w",err) 
 	}
-	if err := db.AutoMigrate(&models.Users{}); err != nil {
+	if err := db.AutoMigrate(&models.Users{}, &models.Hause{}); err != nil {
 		return nil, fmt.Errorf("migrate database: %w", err)
 	}
 	return db, nil

@@ -2,9 +2,9 @@ package service
 
 import (
 	"errors"
-	"house-rent/internal/dto"
-	"house-rent/internal/models"
-	"house-rent/internal/repository"
+	"hause-rent/internal/dto"
+	"hause-rent/internal/models"
+	"hause-rent/internal/repository"
 
 	"gorm.io/gorm"
 )

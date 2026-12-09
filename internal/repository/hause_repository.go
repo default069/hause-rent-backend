@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"house-rent/internal/models"
+	"hause-rent/internal/models"
 
 	"gorm.io/gorm"
 )

@@ -1,6 +1,6 @@
 package dto
 
-import "house-rent/internal/models"
+import "hause-rent/internal/models"
 
 type CreateUser struct {
 	FullName string `json:"full_name" binding:"required"`
@@ -19,13 +19,13 @@ type UserResponse struct {
 	Avatar   string `json:"avatar"`
 }
 
-func ToEmployeeResponse(em models.Users) UserResponse {
+func ToUserResponse(us models.Users) UserResponse {
 	return UserResponse{
-		ID:       em.ID,
-		Phone:    em.Phone,
-		Login:    em.Login,
-		Avatar:   em.Avatar,
-		FullName: em.FullName,
-		Role:     string(em.Role),
+		ID:       us.ID,
+		Phone:    us.Phone,
+		Login:    us.Login,
+		Avatar:   us.Avatar,
+		FullName: us.FullName,
+		Role:     string(us.Role),
 	}
 }

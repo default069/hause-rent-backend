@@ -1,6 +1,6 @@
 package dto
 
-import "house-rent/internal/models"
+import "hause-rent/internal/models"
 
 type CreteHouse struct {
 	Room        int    `json:"room" binding:"required"`

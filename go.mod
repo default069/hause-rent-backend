@@ -1,4 +1,4 @@
-module house-rent
+module hause-rent
 
 go 1.27.4
 
