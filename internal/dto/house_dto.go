@@ -38,3 +38,10 @@ type HauseByID struct {
 	Price       *int    `json:"price"`
 	Description *string `json:"description"`
 }
+
+type UpdateHauseRequest struct {
+	Img         *string `json:"img"`
+	Title       *string `json:"title"`
+	Price       *int    `json:"price"`
+	Description *string `json:"description"`
+}

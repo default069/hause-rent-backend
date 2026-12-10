@@ -55,3 +55,26 @@ func (s *HauseService) GetByID(id uint) (dto.HauseResponse, error){
 		Img: hs.Img,
 	}, nil 
 }
+
+func (s *HauseService) Update(id uint, input dto.UpdateHauseRequest) error {
+	hauseUpdates := make(map[string]interface{})
+
+	if input.Title != nil {
+		hauseUpdates["title"] = *input.Title
+	}
+	if input.Price != nil {
+		hauseUpdates["price"] = *input.Price
+	}
+	if input.Img != nil {
+		hauseUpdates["img"] = *input.Img
+	}
+	if input.Description != nil {
+		hauseUpdates["description"] = *input.Description
+	}
+
+	if len(hauseUpdates) == 0 {
+		return errors.New("no fields to update")
+	}
+	return s.repo.Update(id, hauseUpdates)
+	
+}
