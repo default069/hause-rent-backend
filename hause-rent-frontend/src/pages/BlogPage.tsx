@@ -33,7 +33,7 @@ export const BlogPage: React.FC = () => {
       : BLOG_POSTS.filter((post) => post.category === selectedCategory);
 
   return (
-    <div className="pt-10">
+    <div className="pt-6 sm:pt-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900">
           Flex Living
@@ -41,13 +41,13 @@ export const BlogPage: React.FC = () => {
           Insights
         </h1>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-6 text-sm">
+        <div className="mt-6 -mx-4 px-4 flex items-center gap-6 overflow-x-auto whitespace-nowrap md:justify-center text-sm">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`pb-1 transition-colors ${
+              className={`shrink-0 py-2 transition-colors ${
                 selectedCategory === cat
                   ? 'text-[#064749] font-bold border-b-2 border-[#064749]'
                   : 'text-zinc-600 hover:text-[#064749]'
@@ -59,15 +59,15 @@ export const BlogPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="mt-8 relative h-[420px] w-full overflow-hidden">
+      <div className="mt-6 sm:mt-8 relative w-full overflow-hidden sm:h-[420px]">
         <img
           src={heroSlides[heroSlide].image}
           alt={heroSlides[heroSlide].title}
-          className="w-full h-full object-cover"
+          className="w-full h-56 sm:h-full object-cover"
         />
-        <div className="absolute inset-0 bg-black/25" />
+        <div className="hidden sm:block absolute inset-0 bg-black/25" />
 
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 bg-white rounded-r-3xl p-8 sm:p-10 max-w-md shadow-lg">
+        <div className="bg-white px-4 py-5 sm:absolute sm:left-0 sm:top-1/2 sm:-translate-y-1/2 sm:rounded-r-3xl sm:p-10 sm:max-w-md sm:shadow-lg">
           <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900">
             {heroSlides[heroSlide].title}
           </h2>
@@ -76,9 +76,10 @@ export const BlogPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="absolute bottom-6 left-8 right-8 flex justify-between">
+        <div className="absolute top-[11.5rem] sm:top-auto sm:bottom-6 left-4 right-4 sm:left-8 sm:right-8 flex justify-between">
           <button
             type="button"
+            aria-label="Previous slide"
             onClick={() => setHeroSlide((prev) => (prev === 0 ? heroSlides.length - 1 : prev - 1))}
             className="w-10 h-10 rounded-lg bg-white/90 hover:bg-white flex items-center justify-center shadow"
           >
@@ -86,6 +87,7 @@ export const BlogPage: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-label="Next slide"
             onClick={() => setHeroSlide((prev) => (prev + 1) % heroSlides.length)}
             className="w-10 h-10 rounded-lg bg-white/90 hover:bg-white flex items-center justify-center shadow"
           >
@@ -95,7 +97,7 @@ export const BlogPage: React.FC = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-8">
           {visiblePosts.map((post) => (
             <article
               key={post.id}

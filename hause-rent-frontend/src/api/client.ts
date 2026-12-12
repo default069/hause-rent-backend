@@ -1,31 +1,29 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+export class ApiError extends Error {
+  constructor(message: string, public status?: number) {
+    super(message);
+  }
+}
 
 export const apiClient = axios.create({
-  baseURL,
-  headers: {
-    'Content-Type': 'application/json'
-  },
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  headers: { 'Content-Type': 'application/json' },
   timeout: 10000
-});
-
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('auth_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
 });
 
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    const status: number | undefined = error.response?.status;
+    const body = error.response?.data;
+    // Some backend handlers spell the key "errro".
     const message =
-      error.response?.data?.error ||
-      error.response?.data?.message ||
-      error.message ||
-      'Network error';
-    return Promise.reject(new Error(message));
+      body?.error ||
+      body?.errro ||
+      (!status || status >= 500
+        ? 'The server is not responding. Check that the Go backend and PostgreSQL are running.'
+        : `Request failed (${status}).`);
+    return Promise.reject(new ApiError(message, status));
   }
 );

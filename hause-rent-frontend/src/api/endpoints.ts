@@ -1,38 +1,50 @@
-import { apiClient } from './client';
-import { User, Hause } from '../types/models';
+import { apiClient, ApiError } from './client';
+import { CreateHauseInput, CreateUserInput, Hause, UpdateHauseInput, UpdateUserInput, User } from '../types/models';
 
-// 1. GET /user/:id
-export const getUserById = async (id: string | number): Promise<User> => {
-  const { data } = await apiClient.get(`/user/${id}`);
-  return data.data ?? data.user ?? data;
-};
-
-// 2. POST /user-create
-export const createUser = async (payload: User): Promise<User> => {
-  const { data } = await apiClient.post('/user-create', payload);
-  return data.data ?? data.user ?? data;
-};
-
-// 3. PUT /user-update/:id
-export const updateUser = async (id: string | number, payload: Partial<User>): Promise<User> => {
-  const { data } = await apiClient.put(`/user-update/${id}`, payload);
-  return data.data ?? data.user ?? data;
-};
-
-// 4. POST /hause-create
-export const createHause = async (payload: Hause): Promise<Hause> => {
-  const { data } = await apiClient.post('/hause-create', payload);
-  return data.data ?? data.hause ?? data;
-};
-
-// 5. PUT /hause-update/:id
-export const updateHause = async (id: string | number, payload: Partial<Hause>): Promise<Hause> => {
-  const { data } = await apiClient.put(`/hause-update/${id}`, payload);
-  return data.data ?? data.hause ?? data;
-};
-
-// 6. GET /hause/:id
-export const getHauseById = async (id: string | number): Promise<Hause> => {
+// GET /hause/:id  (the backend wraps the result in "date")
+export const getHause = async (id: number): Promise<Hause> => {
   const { data } = await apiClient.get(`/hause/${id}`);
-  return data.data ?? data.hause ?? data;
+  return data.date ?? data.data;
 };
+
+// POST /hause-create
+export const createHause = async (input: CreateHauseInput): Promise<Hause> => {
+  const { data } = await apiClient.post('/hause-create', input);
+  return data;
+};
+
+// POST /hause-update/:id
+export const updateHause = async (id: number, patch: UpdateHauseInput): Promise<Hause> => {
+  await apiClient.post(`/hause-update/${id}`, patch);
+  return confirmSaved(await getHause(id), patch);
+};
+
+// GET /user/:id
+export const getUser = async (id: number): Promise<User> => {
+  const { data } = await apiClient.get(`/user/${id}`);
+  return data.data;
+};
+
+// POST /user-create
+export const createUser = async (input: CreateUserInput): Promise<User> => {
+  const { data } = await apiClient.post('/user-create', input);
+  return data;
+};
+
+// POST /user-update/:id
+export const updateUser = async (id: number, patch: UpdateUserInput): Promise<User> => {
+  await apiClient.post(`/user-update/${id}`, patch);
+  return confirmSaved(await getUser(id), patch);
+};
+
+// The update handlers can answer 200 even when the database write failed,
+// so read the record back and compare before telling the person it was saved.
+function confirmSaved<T extends object>(fresh: T, patch: object): T {
+  const lost = Object.entries(patch).filter(([key, value]) => fresh[key as keyof T] !== value);
+  if (lost.length) {
+    throw new ApiError(
+      `The server replied "success", but these fields did not change: ${lost.map(([k]) => k).join(', ')}. Check the backend log.`
+    );
+  }
+  return fresh;
+}

@@ -1,179 +1,144 @@
-import React, { useState } from 'react';
-import { UserPlus, UserCheck, Search, CheckCircle2, AlertCircle } from 'lucide-react';
-import { getUserById, createUser, updateUser } from '../api/endpoints';
-import { User } from '../types/models';
+import React, { useEffect, useState } from 'react';
+import { createUser, getUser, updateUser } from '../api/endpoints';
+import { ApiError } from '../api/client';
+import { Field, HouseImage, Notice, Status } from '../components/ui';
+import { getSavedUserId, initialsAvatar, saveUserId } from '../session';
+import { UpdateUserInput, User } from '../types/models';
+
+const EMPTY = { full_name: '', phone: '', login: '', password: '', avatar: '' };
 
 export const AccountPage: React.FC = () => {
-  const [userId, setUserId] = useState('1');
-  const [user, setUser] = useState<User>({
-    first_name: '',
-    last_name: '',
-    email: '',
-    phone: '',
-    password: '',
-    role: 'guest'
-  });
-  const [loading, setLoading] = useState(false);
-  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [form, setForm] = useState(EMPTY);
+  const [lookup, setLookup] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<Status>(null);
 
-  const handleGetUser = async (e: React.FormEvent) => {
+  const show = (u: User) => {
+    setUser(u);
+    saveUserId(u.id);
+    setForm({ ...EMPTY, full_name: u.full_name, phone: u.phone, avatar: u.avatar.startsWith('data:') ? '' : u.avatar });
+  };
+
+  const run = async (task: () => Promise<void>) => {
+    setBusy(true);
+    setStatus(null);
+    try {
+      await task();
+    } catch (e) {
+      setStatus({ ok: false, text: (e as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const open = (id: number) =>
+    run(async () => {
+      try {
+        show(await getUser(id));
+      } catch (e) {
+        if ((e as ApiError).status !== 404) throw e;
+        if (getSavedUserId() === id) saveUserId(null);
+        setStatus({ ok: false, text: `User #${id} does not exist.` });
+      }
+    });
+
+  useEffect(() => {
+    const saved = getSavedUserId();
+    if (saved) open(saved);
+  }, []);
+
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!userId.trim()) return;
-    setLoading(true);
-    setFeedback(null);
-    try {
-      const data = await getUserById(userId.trim());
-      setUser({
-        first_name: data.first_name || '',
-        last_name: data.last_name || '',
-        email: data.email || '',
-        phone: data.phone || '',
-        role: data.role || 'guest'
+    run(async () => {
+      if (!user) {
+        show(await createUser({ ...form, avatar: form.avatar || initialsAvatar(form.full_name) }));
+        setStatus({ ok: true, text: 'Profile created.' });
+        return;
+      }
+      const patch: UpdateUserInput = {};
+      (['full_name', 'phone'] as const).forEach((key) => {
+        if (form[key] !== user[key]) patch[key] = form[key];
       });
-      setFeedback({ ok: true, text: `Fetched User #${userId} via GET /user/${userId}` });
-    } catch (err: any) {
-      setFeedback({ ok: false, text: `GET /user/${userId} failed: ${err.message}` });
-    } finally {
-      setLoading(false);
-    }
+      // An empty avatar field means "use my initials".
+      const usesInitials = user.avatar.startsWith('data:');
+      if (form.avatar) {
+        if (form.avatar !== user.avatar) patch.avatar = form.avatar;
+      } else if (!usesInitials || patch.full_name) {
+        patch.avatar = initialsAvatar(form.full_name);
+      }
+      if (!Object.keys(patch).length) {
+        setStatus({ ok: false, text: 'Change a field before saving.' });
+        return;
+      }
+      show(await updateUser(user.id, patch));
+      setStatus({ ok: true, text: 'Changes saved.' });
+    });
   };
 
-  const handleCreateUser = async () => {
-    setLoading(true);
-    setFeedback(null);
-    try {
-      const created = await createUser(user);
-      if (created.id) setUserId(String(created.id));
-      setFeedback({ ok: true, text: `User created via POST /user-create (ID: ${created.id ?? 'OK'})` });
-    } catch (err: any) {
-      setFeedback({ ok: false, text: `POST /user-create failed: ${err.message}` });
-    } finally {
-      setLoading(false);
-    }
+  const close = () => {
+    saveUserId(null);
+    setUser(null);
+    setForm(EMPTY);
+    setStatus(null);
   };
 
-  const handleUpdateUser = async () => {
-    setLoading(true);
-    setFeedback(null);
-    try {
-      await updateUser(userId, user);
-      setFeedback({ ok: true, text: `User #${userId} updated via PUT /user-update/${userId}` });
-    } catch (err: any) {
-      setFeedback({ ok: false, text: `PUT /user-update/${userId} failed: ${err.message}` });
-    } finally {
-      setLoading(false);
-    }
-  };
+  const bind = (key: keyof typeof form) => ({
+    value: form[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: e.target.value }),
+    className: 'input-pill'
+  });
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
-      <span className="inline-block bg-[#E2F1E8] text-[#064749] text-xs font-semibold px-3 py-1 rounded-full">
-        User API Integration
-      </span>
-      <h1 className="mt-2 text-3xl font-bold text-zinc-900">User Account &amp; Profile</h1>
-      <p className="text-sm text-zinc-500 mt-1">
-        Connected to <code className="text-[#064749]">GET /user/:id</code>,{' '}
-        <code className="text-[#064749]">POST /user-create</code>, and{' '}
-        <code className="text-[#064749]">PUT /user-update/:id</code>
-      </p>
+    <div className="page !max-w-3xl pt-6 sm:pt-10">
+      <h1 className="text-2xl sm:text-3xl font-bold">{user ? 'Your profile' : 'Create a profile'}</h1>
 
-      <form onSubmit={handleGetUser} className="mt-6 p-4 bg-[#F4F4F4] rounded-2xl flex flex-wrap items-center gap-3">
-        <span className="text-xs font-semibold text-zinc-700">Lookup User ID:</span>
-        <input
-          type="text"
-          value={userId}
-          onChange={(e) => setUserId(e.target.value)}
-          className="w-24 bg-white rounded-xl px-3 py-2 text-sm font-semibold outline-none"
-          placeholder="1"
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 bg-[#064749] text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-[#043638]"
-        >
-          <Search className="w-3.5 h-3.5" /> GET /user/{userId || ':id'}
-        </button>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (Number(lookup) > 0) open(Number(lookup));
+        }}
+        className="mt-5 p-4 bg-brand-surface rounded-2xl flex flex-wrap items-center gap-3"
+      >
+        <label htmlFor="user-id" className="text-xs font-semibold text-zinc-700 w-full sm:w-auto">Open a profile by ID</label>
+        <input id="user-id" type="number" min={1} value={lookup} onChange={(e) => setLookup(e.target.value)} className="input-pill !bg-white !w-28 !py-2" />
+        <button type="submit" disabled={busy} className="btn-outline !py-1.5 !px-5 text-sm">Open</button>
       </form>
 
-      <div className="mt-6 bg-white border border-zinc-200 rounded-3xl p-6 sm:p-8 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input
-            type="text"
-            placeholder="First name"
-            value={user.first_name}
-            onChange={(e) => setUser({ ...user, first_name: e.target.value })}
-            className="input-pill"
-          />
-          <input
-            type="text"
-            placeholder="Last name"
-            value={user.last_name}
-            onChange={(e) => setUser({ ...user, last_name: e.target.value })}
-            className="input-pill"
-          />
-        </div>
-
-        <input
-          type="email"
-          placeholder="Email address"
-          value={user.email}
-          onChange={(e) => setUser({ ...user, email: e.target.value })}
-          className="input-pill"
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input
-            type="tel"
-            placeholder="Phone number"
-            value={user.phone}
-            onChange={(e) => setUser({ ...user, phone: e.target.value })}
-            className="input-pill"
-          />
-          <input
-            type="password"
-            placeholder="Password (for user-create)"
-            value={user.password || ''}
-            onChange={(e) => setUser({ ...user, password: e.target.value })}
-            className="input-pill"
-          />
-        </div>
-
-        <select
-          value={user.role}
-          onChange={(e) => setUser({ ...user, role: e.target.value as 'guest' | 'landlord' })}
-          className="input-pill"
-        >
-          <option value="guest">Role: Guest / Tenant</option>
-          <option value="landlord">Role: Landlord / Owner</option>
-        </select>
-
-        {feedback && (
-          <div
-            className={`p-4 rounded-2xl text-sm font-medium flex items-center gap-2 ${
-              feedback.ok ? 'bg-[#E2F1E8] text-[#064749]' : 'bg-red-50 text-red-700'
-            }`}
-          >
-            {feedback.ok ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-            <span>{feedback.text}</span>
+      <form onSubmit={submit} className="mt-5 border border-zinc-200 rounded-3xl p-4 sm:p-8 space-y-4">
+        {user && (
+          <div className="flex items-center gap-4">
+            <HouseImage src={user.avatar} alt={user.full_name} className="w-16 h-16 rounded-full shrink-0" />
+            <div className="min-w-0">
+              <p className="font-bold break-words">{user.full_name}</p>
+              <p className="text-sm text-zinc-500">ID {user.id}, role: {user.role}</p>
+            </div>
           </div>
         )}
 
-        <div className="pt-2 flex flex-wrap gap-3">
-          <button type="button" onClick={handleCreateUser} disabled={loading} className="btn-primary">
-            <UserPlus className="w-4 h-4" />
-            <span>Create (POST /user-create)</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleUpdateUser}
-            disabled={loading}
-            className="inline-flex items-center gap-2 border-2 border-[#064749] text-[#064749] hover:bg-[#E2F1E8] font-medium rounded-full px-6 py-3 transition-colors"
-          >
-            <UserCheck className="w-4 h-4" />
-            <span>Update (PUT /user-update/{userId || ':id'})</span>
-          </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label="Full name"><input required maxLength={255} autoComplete="name" {...bind('full_name')} /></Field>
+          <Field label="Phone number"><input required type="tel" maxLength={20} autoComplete="tel" {...bind('phone')} /></Field>
+          {!user && (
+            <>
+              <Field label="Login"><input required maxLength={96} autoComplete="username" {...bind('login')} /></Field>
+              <Field label="Password"><input required type="password" minLength={6} maxLength={72} autoComplete="new-password" {...bind('password')} /></Field>
+            </>
+          )}
         </div>
-      </div>
+        <Field label="Avatar image link" hint="Optional. Your initials are used if empty.">
+          <input {...bind('avatar')} />
+        </Field>
+
+        <Notice status={status} />
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button type="submit" disabled={busy} className="btn-primary">
+            {busy ? 'Please wait…' : user ? 'Save changes' : 'Create profile'}
+          </button>
+          {user && <button type="button" onClick={close} className="btn-outline">Close profile</button>}
+        </div>
+      </form>
     </div>
   );
 };

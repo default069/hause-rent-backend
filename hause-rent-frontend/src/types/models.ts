@@ -1,35 +1,38 @@
-export interface User {
-  id?: number | string;
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
-  password?: string;
-  role?: 'guest' | 'landlord';
-  employer?: string;
-}
+// These shapes mirror internal/dto in the Go backend.
 
 export interface Hause {
-  id?: number | string;
+  id: number;
   title: string;
+  price: number;
+  img: string;
+  room: number;
   description: string;
-  city: string;
-  address: string;
-  price_per_month: number;
-  utilities_price: number;
-  cleaning_fee: number;
-  deposit: number;
-  bedrooms: number;
-  bathrooms: number;
-  guests: number;
-  floor: number;
-  wifi: boolean;
-  elevator: boolean;
-  parking: boolean;
-  available_from: string;
-  image_url: string;
-  owner_id?: number | string;
 }
+
+export type CreateHauseInput = Omit<Hause, 'id'>;
+
+// The backend's update request has no "room" field.
+export type UpdateHauseInput = Partial<Omit<CreateHauseInput, 'room'>>;
+
+export interface User {
+  id: number;
+  full_name: string;
+  phone: string;
+  role: string;
+  login: string;
+  avatar: string;
+}
+
+export interface CreateUserInput {
+  full_name: string;
+  phone: string;
+  login: string;
+  password: string;
+  avatar: string;
+}
+
+// "role" and "password" are left out on purpose, see README.
+export type UpdateUserInput = Partial<Pick<User, 'full_name' | 'phone' | 'avatar'>>;
 
 export interface BlogPost {
   id: number;

@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { BookingPage } from './pages/BookingPage';
@@ -9,9 +9,18 @@ import { ContactsPage } from './pages/ContactsPage';
 import { LandlordsPage } from './pages/LandlordsPage';
 import { AccountPage } from './pages/AccountPage';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <div className="min-h-screen flex flex-col">
         <Navbar />
         <main className="flex-1">
@@ -22,6 +31,15 @@ export default function App() {
             <Route path="/contacts" element={<ContactsPage />} />
             <Route path="/landlords" element={<LandlordsPage />} />
             <Route path="/account" element={<AccountPage />} />
+            <Route
+              path="*"
+              element={
+                <div className="page py-20 text-center">
+                  <h1 className="text-2xl font-bold">Page not found</h1>
+                  <Link to="/" className="btn-primary mt-6">Go to listings</Link>
+                </div>
+              }
+            />
           </Routes>
         </main>
         <Footer />

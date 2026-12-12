@@ -1,31 +1,37 @@
-# Flex Living — Frontend (`hause-rent-frontend`)
+# Flex Living — фронтенд (`hause-rent-frontend`)
 
-React + TypeScript + Tailwind CSS frontend integrated with `hause-rent-backend` (Go + Gin + GORM).
+React + TypeScript + Tailwind, подключён к бэкенду на Go (Gin + GORM).
 
-## Quick Start
+## Запуск
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Configure environment variables:
-   ```bash
-   cp .env.example .env
-   ```
-3. Run development server:
-   ```bash
-   npm run dev
-   ```
+```bash
+# 1. бэкенд (из корня проекта, PostgreSQL должен работать)
+go run ./cmd
 
-## Connected API Endpoints (`src/api/endpoints.ts`)
+# 2. фронтенд
+cd hause-rent-frontend
+npm install
+npm run dev        # http://localhost:5173
+```
 
-| Action | Method | Endpoint |
-| :--- | :--- | :--- |
-| Get User | `GET` | `/user/:id` |
-| Create User | `POST` | `/user-create` |
-| Update User | `PUT` / `PATCH` | `/user-update/:id` |
-| Get Hause | `GET` | `/hause/:id` |
-| Create Hause | `POST` | `/hause-create` |
-| Update Hause | `PUT` / `PATCH` | `/hause-update/:id` |
+Запросы идут на `/api/v1/...`, а Vite пересылает их на `BACKEND_URL` из `.env`, поэтому CORS настраивать не нужно.
+В продакшене так же нужен reverse proxy для `/api` (или CORS в Go).
 
-> **Note:** Check `src/api/endpoints.ts` if your Go Gin router mounts routes under `/api/v1` or expects specific JSON struct field names (`snake_case` vs `camelCase`). Both conventions are supported cleanly in the API client layer.
+## API (`src/api/endpoints.ts`)
+
+| Метод | Путь | Где используется |
+| --- | --- | --- |
+| GET | `/hause/:id` | главная, страница дома, редактирование |
+| POST | `/hause-create` | Landlords → New listing |
+| POST | `/hause-update/:id` | Landlords → Edit listing |
+| GET | `/user/:id` | User Profile |
+| POST | `/user-create` | User Profile, страница дома |
+| POST | `/user-update/:id` | User Profile |
+
+## Ограничения из-за API
+
+- Нет списка домов: главная читает их по ID пачками по 8, пока не встретит пустую пачку. Лучше добавить `GET /hauses`.
+- Нет логина: в браузере запоминается только ID профиля.
+- Нет бронирования и оплаты: на странице дома создаётся только профиль гостя.
+- `role` и `password` в форме редактирования не показаны: сервер не проверяет, кто меняет, и сохраняет пароль без хеширования.
+- `room` при обновлении сервер не принимает.

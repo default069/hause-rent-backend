@@ -3,10 +3,22 @@
 @tailwind utilities;
 
 @layer components {
+  .page {
+    @apply w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
   .btn-primary {
-    @apply bg-[#064749] hover:bg-[#043638] text-white font-medium rounded-full px-6 py-3 transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50;
+    @apply bg-brand-primary hover:bg-brand-dark text-white font-medium rounded-full px-6 py-3 transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50;
   }
+  .btn-outline {
+    @apply border-2 border-brand-primary text-brand-primary hover:bg-brand-mint font-medium rounded-full px-6 py-2.5 transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50;
+  }
+  /* 16px on phones stops iOS from zooming into focused fields */
   .input-pill {
-    @apply w-full bg-[#F4F4F4] border border-transparent focus:border-[#064749] focus:bg-white rounded-xl px-4 py-3 text-sm outline-none transition-all;
+    @apply w-full min-w-0 bg-brand-surface border border-transparent focus:border-brand-primary focus:bg-white rounded-xl px-4 py-3 text-base sm:text-sm outline-none disabled:opacity-60;
   }
+}
+
+:focus-visible {
+  outline: 2px solid #064749;
+  outline-offset: 2px;
 }
