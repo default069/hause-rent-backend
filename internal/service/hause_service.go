@@ -69,7 +69,7 @@ func (s *HauseService) Update(id uint, input dto.UpdateHauseRequest) error {
 		hauseUpdates["img"] = *input.Img
 	}
 	if input.Description != nil {
-		hauseUpdates["description"] = *input.Description
+		hauseUpdates["descriptions"] = *input.Description
 	}
 
 	if len(hauseUpdates) == 0 {

@@ -1,0 +1,375 @@
+basePath: /api/v1
+definitions:
+  dto.CreateUser:
+    properties:
+      avatar:
+        type: string
+      full_name:
+        type: string
+      login:
+        type: string
+      password:
+        type: string
+      phone:
+        type: string
+    required:
+    - avatar
+    - full_name
+    - login
+    - password
+    - phone
+    type: object
+  dto.CreteHouse:
+    properties:
+      description:
+        type: string
+      img:
+        type: string
+      price:
+        type: integer
+      room:
+        type: integer
+      title:
+        type: string
+    required:
+    - description
+    - img
+    - price
+    - room
+    - title
+    type: object
+  dto.ErrorResponse:
+    properties:
+      error:
+        example: invalid user id
+        type: string
+    type: object
+  dto.HauseDataResponse:
+    properties:
+      date:
+        $ref: '#/definitions/models.Hause'
+    type: object
+  dto.HauseResponse:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      img:
+        type: string
+      price:
+        type: integer
+      room:
+        type: integer
+      title:
+        type: string
+    type: object
+  dto.MessageResponse:
+    properties:
+      message:
+        example: user updated successfully
+        type: string
+    type: object
+  dto.UpdateHauseRequest:
+    properties:
+      description:
+        type: string
+      img:
+        type: string
+      price:
+        type: integer
+      title:
+        type: string
+    type: object
+  dto.UpdateUserRequest:
+    properties:
+      avatar:
+        type: string
+      full_name:
+        type: string
+      password:
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+    type: object
+  dto.UserDataResponse:
+    properties:
+      data:
+        $ref: '#/definitions/models.Users'
+    type: object
+  dto.UserResponse:
+    properties:
+      avatar:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: integer
+      login:
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+    type: object
+  models.Hause:
+    properties:
+      created_at:
+        type: string
+      descriptions:
+        type: string
+      id:
+        type: integer
+      img:
+        type: string
+      price:
+        type: integer
+      room:
+        type: integer
+      title:
+        type: string
+      update_at:
+        type: string
+    type: object
+  models.Role:
+    enum:
+    - admin
+    - user
+    type: string
+    x-enum-varnames:
+    - RoleAdmin
+    - RoleUser
+  models.Users:
+    properties:
+      avatar:
+        type: string
+      created_at:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      login:
+        type: string
+      phone:
+        type: string
+      role:
+        $ref: '#/definitions/models.Role'
+      updated_at:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: REST API для аренды жилья (пользователи и дома).
+  title: Hause Rent API
+  version: "1.0"
+paths:
+  /hause-create:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт новое объявление о доме. Все поля обязательны.
+      parameters:
+      - description: Данные дома
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreteHouse'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.HauseResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Создать дом
+      tags:
+      - hause
+  /hause-update/{id}:
+    post:
+      consumes:
+      - application/json
+      description: 'Частичное обновление: передавайте только нужные поля.'
+      parameters:
+      - description: ID дома
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Поля для обновления
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateHauseRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.MessageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Обновить дом
+      tags:
+      - hause
+  /hause/{id}:
+    get:
+      description: Возвращает дом по ID. Данные приходят под ключом "date".
+      parameters:
+      - description: ID дома
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.HauseDataResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Получить дом по ID
+      tags:
+      - hause
+  /user-create:
+    post:
+      consumes:
+      - application/json
+      description: Регистрирует нового пользователя. Логин и телефон должны быть уникальными.
+      parameters:
+      - description: Данные пользователя
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateUser'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.UserResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Создать пользователя
+      tags:
+      - users
+  /user-update/{id}:
+    post:
+      consumes:
+      - application/json
+      description: 'Частичное обновление: передавайте только те поля, которые нужно
+        изменить.'
+      parameters:
+      - description: ID пользователя
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Поля для обновления
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.MessageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Обновить пользователя
+      tags:
+      - users
+  /user/{id}:
+    get:
+      description: Возвращает пользователя по ID (без пароля).
+      parameters:
+      - description: ID пользователя
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UserDataResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Получить пользователя по ID
+      tags:
+      - users
+schemes:
+- http4
+swagger: "2.0"

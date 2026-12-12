@@ -19,6 +19,18 @@ func NewUserHandler(service *service.UserService,) *UserHandler {
 	return &UserHandler{service: service}
 }
 
+// Create godoc
+// @Summary      Создать пользователя
+// @Description  Регистрирует нового пользователя. Логин и телефон должны быть уникальными.
+// @Tags         users
+// @Accept       json
+// @Produce      json
+// @Param        input  body      dto.CreateUser  true  "Данные пользователя"
+// @Success      201    {object}  dto.UserResponse
+// @Failure      400    {object}  dto.ErrorResponse
+// @Failure      409    {object}  dto.ErrorResponse
+// @Failure      500    {object}  dto.ErrorResponse
+// @Router       /user-create [post]
 func (h *UserHandler) Create(c *gin.Context) {
 	var req dto.CreateUser
 
@@ -43,6 +55,17 @@ func (h *UserHandler) Create(c *gin.Context) {
 }
 
 //Get by user date
+// GetById godoc
+// @Summary      Получить пользователя по ID
+// @Description  Возвращает пользователя по ID (без пароля).
+// @Tags         users
+// @Produce      json
+// @Param        id   path      int  true  "ID пользователя"
+// @Success      200  {object}  dto.UserDataResponse
+// @Failure      400  {object}  dto.ErrorResponse
+// @Failure      404  {object}  dto.ErrorResponse
+// @Failure      500  {object}  dto.ErrorResponse
+// @Router       /user/{id} [get]
 func(h *UserHandler) GetById(c *gin.Context){
 	id,err := strconv.ParseUint(c.Param("id"), 10, 64)
 	if err != nil{
@@ -62,6 +85,18 @@ func(h *UserHandler) GetById(c *gin.Context){
 }
 
 //Update user date by id
+// Update godoc
+// @Summary      Обновить пользователя
+// @Description  Частичное обновление: передавайте только те поля, которые нужно изменить.
+// @Tags         users
+// @Accept       json
+// @Produce      json
+// @Param        id     path      int                    true  "ID пользователя"
+// @Param        input  body      dto.UpdateUserRequest  true  "Поля для обновления"
+// @Success      200    {object}  dto.MessageResponse
+// @Failure      400    {object}  dto.ErrorResponse
+// @Failure      404    {object}  dto.ErrorResponse
+// @Router       /user-update/{id} [post]
 func (h *UserHandler) Update(c *gin.Context){
 	id, err := strconv.ParseUint(c.Param("id"),10,64)
 	if err != nil {

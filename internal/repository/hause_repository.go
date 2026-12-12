@@ -28,5 +28,5 @@ func (h *HauseRepository)GetByID(id uint) (*models.Hause, error) {
 }
 //Update hause date 
 func (h *HauseRepository) Update(id uint, updates map[string]interface{}) error{
-	return h.db.Model(&models.Hause{}).Where("id == ?", id).Updates(updates).Error
+	return h.db.Model(&models.Hause{}).Where("id = ?", id).Updates(updates).Error
 }

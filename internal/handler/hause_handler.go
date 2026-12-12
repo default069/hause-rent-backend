@@ -19,6 +19,18 @@ func NewHauseHandler(service service.HauseService) *HauseHandler {
 	return &HauseHandler{service: &service}
 }
 
+// Create godoc
+// @Summary      Создать дом
+// @Description  Создаёт новое объявление о доме. Все поля обязательны.
+// @Tags         hause
+// @Accept       json
+// @Produce      json
+// @Param        input  body      dto.CreteHouse  true  "Данные дома"
+// @Success      201    {object}  dto.HauseResponse
+// @Failure      400    {object}  dto.ErrorResponse
+// @Failure      409    {object}  dto.ErrorResponse
+// @Failure      500    {object}  dto.ErrorResponse
+// @Router       /hause-create [post]
 func (h *HauseHandler) Create(c *gin.Context) {
 	var req dto.CreteHouse
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -39,8 +51,19 @@ func (h *HauseHandler) Create(c *gin.Context) {
 	}
 	c.JSON(http.StatusCreated, dto.ToHauseResponse(*hause))
 }
-
+ 
 //GetById 
+// GetById godoc
+// @Summary      Получить дом по ID
+// @Description  Возвращает дом по ID. Данные приходят под ключом "date".
+// @Tags         hause
+// @Produce      json
+// @Param        id   path      int  true  "ID дома"
+// @Success      200  {object}  dto.HauseDataResponse
+// @Failure      400  {object}  dto.ErrorResponse
+// @Failure      404  {object}  dto.ErrorResponse
+// @Failure      500  {object}  dto.ErrorResponse
+// @Router       /hause/{id} [get]
 func (h *HauseHandler) GetById(c *gin.Context) {
 	id, err := strconv.ParseUint(c.Param("id"),10,64)
 	if err != nil {
@@ -58,8 +81,19 @@ func (h *HauseHandler) GetById(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"date": hause})
 }
-
 //Upate date hause 
+// Update godoc
+// @Summary      Обновить дом
+// @Description  Частичное обновление: передавайте только нужные поля.
+// @Tags         hause
+// @Accept       json
+// @Produce      json
+// @Param        id     path      int                     true  "ID дома"
+// @Param        input  body      dto.UpdateHauseRequest  true  "Поля для обновления"
+// @Success      200    {object}  dto.MessageResponse
+// @Failure      400    {object}  dto.ErrorResponse
+// @Failure      404    {object}  dto.ErrorResponse
+// @Router       /hause-update/{id} [post]
 func (h *HauseHandler) Update(c *gin.Context) {
 	id, err := strconv.ParseUint(c.Param("id"),10,64)
 	if err != nil {
