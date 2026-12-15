@@ -78,3 +78,8 @@ func (s *HauseService) Update(id uint, input dto.UpdateHauseRequest) error {
 	return s.repo.Update(id, hauseUpdates)
 	
 }
+
+//delate
+func (s *HauseService) Delete(id uint) error{
+	return s.repo.Delete(id)
+}

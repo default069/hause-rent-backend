@@ -56,7 +56,6 @@ func main() {
 	hauseHandler := handler.NewHauseHandler(*hauseService)
 	userHandler := handler.NewUserHandler(userService)
 	imageHandler := handler.NewImageHandler(imageService)
-	
 	//router
 	router := gin.Default()
 

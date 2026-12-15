@@ -120,3 +120,32 @@ func (h *HauseHandler) Update(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK,gin.H{"message":"hause update success",})
 }
+
+//Delete
+// Delete godoc
+// @Summary      Удалить дом
+// @Description  Удаляет запись о доме по его уникальному идентификатору.
+// @Tags         hause
+// @Produce      json
+// @Param        id   path      int  true  "ID дома"
+// @Success      200  {object}  dto.MessageResponse
+// @Failure      400  {object}  dto.ErrorResponse
+// @Failure      404  {object}  dto.ErrorResponse
+// @Failure      500  {object}  dto.ErrorResponse
+// @Router       /hause/{id} [delete]
+func (h *HauseHandler) Delete(c *gin.Context){
+	id, err := strconv.ParseUint(c.Param("id"), 10,64)
+	if err != nil{
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid house ID",})
+		return
+	}
+	if err := h.service.Delete(uint(id)); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound,gin.H{"error":"house not found",})
+			return
+		}
+		c.JSON(http.StatusInternalServerError,gin.H{"erro":"faild to delete house",})
+		return
+	}
+	c.JSON(http.StatusOK,gin.H{"message":"house deleted successfully",})
+}

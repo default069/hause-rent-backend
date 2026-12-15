@@ -20,14 +20,15 @@ func Register(
 
 	{
 		//User API
-		api.GET("user/:id",userHandler.GetById)
+		api.GET("user/:id", userHandler.GetById)
 		api.POST("/user-create", userHandler.Create)
 		api.POST("user-update/:id", userHandler.Update)
-		
+
 		//Hause API
-		api.POST("/hause-create", hauseHandler.Create)
-		api.POST("hause-update/:id",hauseHandler.Update)
 		api.GET("/hause/:id", hauseHandler.GetById)
+		api.POST("/hause-create", hauseHandler.Create)
+		api.POST("hause-update/:id", hauseHandler.Update)
+		api.POST("/hause-delete/:id", hauseHandler.Delete)
 
 		//Image API
 		api.POST("/image-import", imageHandler.Import)

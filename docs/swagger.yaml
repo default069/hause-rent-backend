@@ -251,6 +251,36 @@ paths:
       tags:
       - hause
   /hause/{id}:
+    delete:
+      description: Удаляет запись о доме по его уникальному идентификатору.
+      parameters:
+      - description: ID дома
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.MessageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Удалить дом
+      tags:
+      - hause
     get:
       description: Возвращает дом по ID. Данные приходят под ключом "date".
       parameters:

@@ -34,3 +34,8 @@ func (h *HauseRepository) Update(id uint, updates map[string]interface{}) error{
 	}
 	return res.Error
 }
+
+//delete
+func (r *HauseRepository)Delete(id uint) error{
+	return r.db.Delete(&models.Hause{}, id).Error
+}
