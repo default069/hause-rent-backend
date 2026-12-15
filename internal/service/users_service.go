@@ -19,6 +19,7 @@ func NewEmployeeService(repo *repository.UsersRepository) *UserService {
 }
 
 var ErrAlreadyExists = errors.New("employee with this login or phone already exists")
+var ErrNoFields = errors.New("no fields to update")
 
 func (s *UserService) Create(input dto.CreateUser) (*models.Users, error) {
 	if input.FullName == "" || input.Password == "" || input.Phone == "" {
@@ -35,6 +36,7 @@ func (s *UserService) Create(input dto.CreateUser) (*models.Users, error) {
 		FullName: input.FullName,
 		Password: string(hashedPassword),
 		Phone:    input.Phone,
+		Login:    input.Login,
 		Avatar:   input.Avatar,
 		Role:     models.RoleUser,
 	}
@@ -58,7 +60,11 @@ func (s *UserService)UserUpdate(id uint,input  dto.UpdateUserRequest) error{
 		userUpdates["phone"] = *input.Phone
 	}
 	if input.Password != nil {
-		userUpdates["password"] = *input.Password
+		hashed, err := bcrypt.GenerateFromPassword([]byte(*input.Password), bcrypt.DefaultCost)
+		if err != nil {
+			return err
+		}
+		userUpdates["password"] = string(hashed)
 	}
 	if input.Role != nil {
 		userUpdates["role"] = *input.Role
@@ -67,7 +73,7 @@ func (s *UserService)UserUpdate(id uint,input  dto.UpdateUserRequest) error{
 		userUpdates["avatar"] = *input.Avatar
 	}
 	if len(userUpdates) == 0 {
-		return errors.New("no fields to update")
+		return ErrNoFields
 	}
 	return s.repo.Update(id, userUpdates)
 }

@@ -19,7 +19,11 @@ func (r *UsersRepository) Create(user *models.Users) error{
 }
 
 func (r *UsersRepository) Update(id uint, updates map[string]interface{}) error{
-	return r.db.Model(&models.Users{}).Where("id == ?", id).Updates(updates).Error
+	res := r.db.Model(&models.Users{}).Where("id = ?", id).Updates(updates)
+	if res.Error == nil && res.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return res.Error
 }
 
 func (r *UsersRepository) GetbyId(id uint) (*models.Users, error) {

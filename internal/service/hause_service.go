@@ -73,7 +73,7 @@ func (s *HauseService) Update(id uint, input dto.UpdateHauseRequest) error {
 	}
 
 	if len(hauseUpdates) == 0 {
-		return errors.New("no fields to update")
+		return ErrNoFields
 	}
 	return s.repo.Update(id, hauseUpdates)
 	

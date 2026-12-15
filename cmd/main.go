@@ -10,6 +10,7 @@ import (
 	"log"
 
 	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
 	
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
@@ -20,8 +21,13 @@ import (
 // @description     REST API для аренды жилья (пользователи и дома).
 // @host            localhost:8080
 // @BasePath        /api/v1
-// @schemes         http4
+// @schemes         http
 func main() {
+	// reads GARAGE_* variables from .env in the project root
+	if err := godotenv.Load(); err != nil {
+		log.Print(".env not loaded: ", err)
+	}
+
 	//database
 	db, err := database.InitPostgres()
 
@@ -29,17 +35,27 @@ func main() {
 		log.Fatal(err)
 	}
 	
+	//photo storage and cache
+	garage, bucket, err := database.InitGarage()
+	if err != nil {
+		log.Fatal(err)
+	}
+	rdb := database.InitRedis()
+
 	//repo
 	repo := repository.NewHauseRepository(db)
 	repoUser := repository.NewUserRepository(db)
+	repoImage := repository.NewImageRepository(garage, bucket, rdb)
 	
 	//service
 	hauseService := service.NewHauseService(repo)
 	userService := service.NewEmployeeService(repoUser)
+	imageService := service.NewImageService(repoImage)
 	
 	//handler
 	hauseHandler := handler.NewHauseHandler(*hauseService)
 	userHandler := handler.NewUserHandler(userService)
+	imageHandler := handler.NewImageHandler(imageService)
 	
 	//router
 	router := gin.Default()
@@ -47,7 +63,9 @@ func main() {
 	routes.Register(
 		router,
 		userHandler,
-		hauseHandler,		
+		hauseHandler,
+		imageHandler,
+		repoImage,		
 		repoUser,
 		repo,
 	)

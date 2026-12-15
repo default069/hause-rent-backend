@@ -73,10 +73,10 @@ func (h *HauseHandler) GetById(c *gin.Context) {
 	hause, err := h.service.GetByID(uint(id))
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound){
-			c.JSON(http.StatusNotFound,gin.H{"error":"user not found",})
+			c.JSON(http.StatusNotFound,gin.H{"error":"hause not found",})
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error":"failed to get user",})
+		c.JSON(http.StatusInternalServerError, gin.H{"error":"failed to get hause",})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"date": hause})
@@ -111,6 +111,12 @@ func (h *HauseHandler) Update(c *gin.Context) {
 			c.JSON(http.StatusNotFound, gin.H{"error":"hause not found",})
 			return
 		}
+		status := http.StatusInternalServerError
+		if errors.Is(err, service.ErrNoFields) {
+			status = http.StatusBadRequest
+		}
+		c.JSON(status, gin.H{"error": err.Error()})
+		return
 	}
 	c.JSON(http.StatusOK,gin.H{"message":"hause update success",})
 }

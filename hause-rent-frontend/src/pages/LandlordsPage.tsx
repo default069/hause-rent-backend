@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { createHause, getHause, updateHause } from '../api/endpoints';
+import { createHause, getHause, importImage, updateHause } from '../api/endpoints';
 import { ApiError } from '../api/client';
 import { Field, HouseImage, Notice, Status } from '../components/ui';
 import { Hause, UpdateHauseInput } from '../types/models';
@@ -62,6 +62,9 @@ export const LandlordsPage: React.FC = () => {
     }
     setBusy(true);
     try {
+      if (/^https?:\/\//i.test(values.img) && values.img !== original?.img) {
+        values.img = await importImage(values.img);
+      }
       if (!editing) {
         const created = await createHause({ ...values, room: Number(form.room) });
         setCreatedId(created.id);
@@ -135,7 +138,7 @@ export const LandlordsPage: React.FC = () => {
           </Field>
         </div>
         <Field label="Image link">
-          <input type="url" maxLength={300} placeholder="https://…" {...bind('img')} />
+          <input type="text" maxLength={2000} placeholder="https://…" {...bind('img')} />
         </Field>
         {form.img && <HouseImage src={form.img} alt="Image preview" className="w-full sm:w-72 aspect-[4/3] rounded-2xl" />}
         <Field label="Description" hint={`${form.description.length}/1500`}>

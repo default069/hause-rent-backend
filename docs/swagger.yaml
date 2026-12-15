@@ -64,6 +64,18 @@ definitions:
       title:
         type: string
     type: object
+  dto.ImportImageRequest:
+    properties:
+      url:
+        type: string
+    required:
+    - url
+    type: object
+  dto.ImportImageResponse:
+    properties:
+      url:
+        type: string
+    type: object
   dto.MessageResponse:
     properties:
       message:
@@ -269,6 +281,66 @@ paths:
       summary: Получить дом по ID
       tags:
       - hause
+  /image-import:
+    post:
+      consumes:
+      - application/json
+      description: Скачивает фото, сохраняет в Garage и возвращает адрес на этом сервере.
+      parameters:
+      - description: Ссылка на фото
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ImportImageRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.ImportImageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Загрузить фото по ссылке
+      tags:
+      - images
+  /images/{name}:
+    get:
+      description: Отдаёт фото из Redis, а если его там нет, из Garage.
+      parameters:
+      - description: Имя файла
+        in: path
+        name: name
+        required: true
+        type: string
+      produces:
+      - image/jpeg
+      - image/png
+      - image/webp
+      - image/gif
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Получить фото
+      tags:
+      - images
   /user-create:
     post:
       consumes:
@@ -371,5 +443,5 @@ paths:
       tags:
       - users
 schemes:
-- http4
+- http
 swagger: "2.0"

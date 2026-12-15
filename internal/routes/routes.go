@@ -11,6 +11,8 @@ func Register(
 	router *gin.Engine,
 	userHandler *handler.UserHandler,
 	hauseHandler *handler.HauseHandler,
+	imageHandler *handler.ImageHandler,
+	repoImg *repository.ImageRepository,
 	repoUser *repository.UsersRepository,
 	repoHause *repository.HauseRepository,
 ) {
@@ -26,5 +28,9 @@ func Register(
 		api.POST("/hause-create", hauseHandler.Create)
 		api.POST("hause-update/:id",hauseHandler.Update)
 		api.GET("/hause/:id", hauseHandler.GetById)
+
+		//Image API
+		api.POST("/image-import", imageHandler.Import)
+		api.GET("/images/:name", imageHandler.Get)
 	}
 }

@@ -25,6 +25,11 @@ export const getUser = async (id: number): Promise<User> => {
   return data.data;
 };
 
+// POST /image-import  (copies the photo into Garage and returns our own link)
+export const importImage = async (url: string): Promise<string> => {
+  const { data } = await apiClient.post('/image-import', { url }, { timeout: 30000 });
+  return data.url;
+};
 // POST /user-create
 export const createUser = async (input: CreateUserInput): Promise<User> => {
   const { data } = await apiClient.post('/user-create', input);

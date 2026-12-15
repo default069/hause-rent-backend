@@ -116,6 +116,14 @@ func (h *UserHandler) Update(c *gin.Context){
 			c.JSON(http.StatusNotFound, gin.H{"error":"user not found",})
 			return
 		}
+		status := http.StatusInternalServerError
+		if errors.Is(err, service.ErrNoFields) {
+			status = http.StatusBadRequest
+		} else if errors.Is(err, gorm.ErrDuplicatedKey) {
+			status, err = http.StatusConflict, service.ErrAlreadyExists
+		}
+		c.JSON(status, gin.H{"error": err.Error()})
+		return
 	}
 	c.JSON(http.StatusOK,gin.H{"message": "user updated successfully",})
 }
