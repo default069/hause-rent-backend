@@ -7,7 +7,7 @@ import { FAQ_ITEMS } from '../data/mockData';
 
 export const BookingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { houses, loading, error, hasMore, loadMore } = useCatalog();
+  const { houses, loading, error, reload } = useCatalog();
   const [query, setQuery] = useState('');
   const [rooms, setRooms] = useState(1);
   const [sortBy, setSortBy] = useState<'newest' | 'price-asc' | 'price-desc'>('newest');
@@ -91,7 +91,7 @@ export const BookingPage: React.FC = () => {
       {error && (
         <div className="mt-4">
           <Notice status={{ ok: false, text: error }}>
-            <button type="button" onClick={loadMore} className="underline font-semibold">Try again</button>
+            <button type="button" onClick={reload} className="underline font-semibold">Try again</button>
           </Notice>
         </div>
       )}
@@ -128,14 +128,6 @@ export const BookingPage: React.FC = () => {
           </Link>
         ))}
       </div>
-
-      {hasMore && !error && houses.length > 0 && (
-        <div className="mt-6 text-center">
-          <button type="button" onClick={loadMore} disabled={loading} className="btn-outline">
-            {loading ? 'Loading…' : 'Load more'}
-          </button>
-        </div>
-      )}
 
       <section className="mt-16 sm:mt-20 max-w-4xl">
         <h2 className="text-2xl font-bold">Apartments for rent in London</h2>

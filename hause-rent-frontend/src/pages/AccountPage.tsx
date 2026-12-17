@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { createUser, getUser, updateUser } from '../api/endpoints';
+import { createUser, getUser, importImageByUrl, updateUser } from '../api/endpoints';
 import { ApiError } from '../api/client';
 import { Field, HouseImage, Notice, Status } from '../components/ui';
 import { getSavedUserId, initialsAvatar, saveUserId } from '../session';
@@ -51,8 +51,12 @@ export const AccountPage: React.FC = () => {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     run(async () => {
+      let avatar = form.avatar.trim();
+      if (/^https?:\/\//i.test(avatar) && avatar !== user?.avatar) {
+        avatar = await importImageByUrl(avatar);
+      }
       if (!user) {
-        show(await createUser({ ...form, avatar: form.avatar || initialsAvatar(form.full_name) }));
+        show(await createUser({ ...form, avatar: avatar || initialsAvatar(form.full_name) }));
         setStatus({ ok: true, text: 'Profile created.' });
         return;
       }
@@ -62,8 +66,8 @@ export const AccountPage: React.FC = () => {
       });
       // An empty avatar field means "use my initials".
       const usesInitials = user.avatar.startsWith('data:');
-      if (form.avatar) {
-        if (form.avatar !== user.avatar) patch.avatar = form.avatar;
+      if (avatar) {
+        if (avatar !== user.avatar) patch.avatar = avatar;
       } else if (!usesInitials || patch.full_name) {
         patch.avatar = initialsAvatar(form.full_name);
       }

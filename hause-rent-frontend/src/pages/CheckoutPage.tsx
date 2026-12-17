@@ -72,6 +72,13 @@ export const CheckoutPage: React.FC = () => {
       <div className="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <article className="lg:col-span-7 min-w-0">
           <HouseImage src={house.img} alt={house.title} className="w-full aspect-[4/3] sm:aspect-[16/10] rounded-3xl" />
+          {house.images && house.images.length > 1 && (
+            <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 gap-3">
+              {house.images.slice(1).map((src) => (
+                <HouseImage key={src} src={src} alt={house.title} className="w-full aspect-[4/3] rounded-2xl" />
+              ))}
+            </div>
+          )}
           <h1 className="mt-5 text-2xl sm:text-3xl font-bold break-words">{house.title}</h1>
           <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-zinc-600">
             <BedDouble className="w-4 h-4" /> {house.room} {house.room === 1 ? 'room' : 'rooms'}

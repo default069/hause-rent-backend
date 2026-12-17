@@ -1,12 +1,27 @@
-// These shapes mirror internal/dto in the Go backend.
+// These shapes mirror internal/dto in the Go backend and extended listing request fields.
 
 export interface Hause {
   id: number;
   title: string;
   price: number;
   img: string;
+  images?: string[];
   room: number;
   description: string;
+  city?: string;
+  address?: string;
+  price_per_month?: number;
+  utilities_price?: number;
+  cleaning_fee?: number;
+  deposit?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  guests?: number;
+  floor?: number;
+  available_from?: string;
+  wifi?: boolean;
+  elevator?: boolean;
+  parking?: boolean;
 }
 
 export type CreateHauseInput = Omit<Hause, 'id'>;

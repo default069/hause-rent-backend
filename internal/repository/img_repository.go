@@ -37,6 +37,18 @@ func (r *ImageRepository) Save(ctx context.Context, name, contentType string, da
 	return nil
 }
 
+// Exists reports whether Garage has a file with this name.
+func (r *ImageRepository) Exists(ctx context.Context, name string) (bool, error) {
+	_, err := r.s3.StatObject(ctx, r.bucket, name, minio.StatObjectOptions{})
+	if err != nil {
+		if minio.ToErrorResponse(err).Code == "NoSuchKey" {
+			return false, nil
+		}
+		return false, fmt.Errorf("check in garage: %w", err)
+	}
+	return true, nil
+}
+
 // GetFromStorage reads the file from Garage.
 func (r *ImageRepository) GetFromStorage(ctx context.Context, name string) ([]byte, error) {
 	object, err := r.s3.GetObject(ctx, r.bucket, name, minio.GetObjectOptions{})

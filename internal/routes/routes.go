@@ -25,6 +25,7 @@ func Register(
 		api.POST("user-update/:id", userHandler.Update)
 
 		//Hause API
+		api.GET("/hauses", hauseHandler.GetAll)
 		api.GET("/hause/:id", hauseHandler.GetById)
 		api.POST("/hause-create", hauseHandler.Create)
 		api.POST("hause-update/:id", hauseHandler.Update)

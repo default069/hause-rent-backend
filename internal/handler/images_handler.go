@@ -6,6 +6,7 @@ import (
 	"hause-rent/internal/repository"
 	"hause-rent/internal/service"
 	"log"
+	"mime/multipart"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -47,7 +48,48 @@ func (h *ImageHandler) Import(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not save the image"})
 		return
 	}
-	c.JSON(http.StatusCreated, dto.ImportImageResponse{URL: "/api/v1/images/" + name})
+	c.JSON(http.StatusCreated, dto.ImportImageResponse{URL: service.ImagePath + name})
+}
+
+// Upload godoc
+// @Summary      Загрузить фото файлом
+// @Description  Принимает файл с устройства, сохраняет в Garage и возвращает адрес на этом сервере.
+// @Tags         images
+// @Accept       multipart/form-data
+// @Produce      json
+// @Param        image  formData  file  true  "JPG, PNG, WEBP или GIF до 5 МБ"
+// @Success      201    {object}  dto.ImportImageResponse
+// @Failure      400    {object}  dto.ErrorResponse
+// @Failure      500    {object}  dto.ErrorResponse
+// @Router       /image-upload [post]
+func (h *ImageHandler) Upload(c *gin.Context) {
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 6<<20)
+	file, err := c.FormFile("image")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "send a file up to 5 MB in the \"image\" field"})
+		return
+	}
+
+	paths, err := h.service.UploadFiles(c.Request.Context(), []*multipart.FileHeader{file})
+	if err != nil {
+		if writeImageError(c, err) {
+			return
+		}
+		log.Print(err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not save the image"})
+		return
+	}
+	c.JSON(http.StatusCreated, dto.ImportImageResponse{URL: paths[0]})
+}
+
+// writeImageError answers 400 when the photo sent by the client is wrong.
+func writeImageError(c *gin.Context, err error) bool {
+	if errors.Is(err, service.ErrBadImage) || errors.Is(err, service.ErrUnknownImage) ||
+		errors.Is(err, service.ErrTooManyPhotos) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return true
+	}
+	return false
 }
 
 // Get godoc

@@ -18,3 +18,7 @@ type UserDataResponse struct {
 type HauseDataResponse struct {
 	Date models.Hause `json:"date"`
 }
+
+type HauseListResponse struct {
+	Data []HauseResponse `json:"data"`
+}

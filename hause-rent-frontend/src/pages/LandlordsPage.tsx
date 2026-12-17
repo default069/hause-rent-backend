@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { createHause, getHause, importImage, updateHause } from '../api/endpoints';
+import { Trash2 } from 'lucide-react';
+import { createHause, deleteHause, getHauseById, importImageByUrl, updateHause } from '../api/endpoints';
 import { ApiError } from '../api/client';
 import { Field, HouseImage, Notice, Status } from '../components/ui';
 import { Hause, UpdateHauseInput } from '../types/models';
@@ -19,6 +20,7 @@ export const LandlordsPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status>(null);
   const [createdId, setCreatedId] = useState<number | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -26,11 +28,12 @@ export const LandlordsPage: React.FC = () => {
     setForm(EMPTY);
     setStatus(null);
     setCreatedId(null);
+    setConfirmDelete(false);
     setTargetId(editParam ?? '');
     const id = Number(editParam);
     if (id > 0) {
       setBusy(true);
-      getHause(id)
+      getHauseById(id)
         .then((h) => {
           if (cancelled) return;
           setOriginal(h);
@@ -63,7 +66,7 @@ export const LandlordsPage: React.FC = () => {
     setBusy(true);
     try {
       if (/^https?:\/\//i.test(values.img) && values.img !== original?.img) {
-        values.img = await importImage(values.img);
+        values.img = await importImageByUrl(values.img);
       }
       if (!editing) {
         const created = await createHause({ ...values, room: Number(form.room) });
@@ -84,6 +87,26 @@ export const LandlordsPage: React.FC = () => {
         setCreatedId(saved.id);
         setStatus({ ok: true, text: 'Changes saved.' });
       }
+    } catch (err) {
+      setStatus({ ok: false, text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!original) return;
+    setBusy(true);
+    setStatus(null);
+    setCreatedId(null);
+    try {
+      const deletedId = original.id;
+      await deleteHause(deletedId);
+      setOriginal(null);
+      setForm(EMPTY);
+      setTargetId('');
+      setConfirmDelete(false);
+      setStatus({ ok: true, text: `Listing #${deletedId} deleted.` });
     } catch (err) {
       setStatus({ ok: false, text: (err as Error).message });
     } finally {
@@ -149,9 +172,49 @@ export const LandlordsPage: React.FC = () => {
           {createdId && <Link to={`/checkout/${createdId}`} className="underline font-semibold">View listing</Link>}
         </Notice>
 
-        <button type="submit" disabled={busy || (editing && !original)} className="btn-primary w-full sm:w-auto">
-          {busy ? 'Please wait…' : editing ? 'Save changes' : 'Publish listing'}
-        </button>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <button type="submit" disabled={busy || (editing && !original)} className="btn-primary w-full sm:w-auto">
+            {busy ? 'Please wait…' : editing ? 'Save changes' : 'Publish listing'}
+          </button>
+
+          {editing && original && !confirmDelete && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setConfirmDelete(true)}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium border-2 border-red-200 text-red-700 hover:bg-red-50 transition-colors disabled:opacity-50"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete House
+            </button>
+          )}
+        </div>
+
+        {editing && original && confirmDelete && (
+          <div className="p-4 rounded-2xl bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-sm font-medium text-red-800">
+              Delete listing #{original.id}? This action cannot be undone.
+            </p>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setConfirmDelete(false)}
+                className="px-4 py-2 rounded-full text-sm font-medium bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleDelete}
+                className="px-4 py-2 rounded-full text-sm font-semibold bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                {busy ? 'Deleting…' : 'Confirm Delete'}
+              </button>
+            </div>
+          </div>
+        )}
       </form>
     </div>
   );

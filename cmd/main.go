@@ -48,9 +48,9 @@ func main() {
 	repoImage := repository.NewImageRepository(garage, bucket, rdb)
 	
 	//service
-	hauseService := service.NewHauseService(repo)
-	userService := service.NewEmployeeService(repoUser)
 	imageService := service.NewImageService(repoImage)
+	hauseService := service.NewHauseService(repo, imageService)
+	userService := service.NewEmployeeService(repoUser, imageService)
 	
 	//handler
 	hauseHandler := handler.NewHauseHandler(*hauseService)

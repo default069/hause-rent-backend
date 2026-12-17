@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, ImageOff } from 'lucide-react';
+import { getImageUrl } from '../api/endpoints';
 
 export type Status = { ok: boolean; text: string } | null;
 
@@ -28,13 +29,14 @@ export const Field: React.FC<{ label: string; hint?: string; children: React.Rea
 
 export const HouseImage: React.FC<{ src: string; alt: string; className?: string }> = ({ src, alt, className = '' }) => {
   const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [src]);
+  const resolvedSrc = getImageUrl(src);
+  useEffect(() => setBroken(false), [resolvedSrc]);
 
-  return !src || broken ? (
+  return !resolvedSrc || broken ? (
     <div className={`flex items-center justify-center bg-zinc-200 text-zinc-500 ${className}`} role="img" aria-label={alt}>
       <ImageOff className="w-8 h-8" />
     </div>
   ) : (
-    <img src={src} alt={alt} loading="lazy" onError={() => setBroken(true)} className={`object-cover ${className}`} />
+    <img src={resolvedSrc} alt={alt} loading="lazy" onError={() => setBroken(true)} className={`object-cover ${className}`} />
   );
 };

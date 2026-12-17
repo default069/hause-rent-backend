@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"errors"
 	"hause-rent/internal/dto"
 	"hause-rent/internal/models"
@@ -11,17 +12,18 @@ import (
 )
 
 type UserService struct {
-	repo *repository.UsersRepository
+	repo   *repository.UsersRepository
+	images *ImageService
 }
 
-func NewEmployeeService(repo *repository.UsersRepository) *UserService {
-	return &UserService{repo: repo}
+func NewEmployeeService(repo *repository.UsersRepository, images *ImageService) *UserService {
+	return &UserService{repo: repo, images: images}
 }
 
 var ErrAlreadyExists = errors.New("employee with this login or phone already exists")
 var ErrNoFields = errors.New("no fields to update")
 
-func (s *UserService) Create(input dto.CreateUser) (*models.Users, error) {
+func (s *UserService) Create(ctx context.Context, input dto.CreateUser) (*models.Users, error) {
 	if input.FullName == "" || input.Password == "" || input.Phone == "" {
 		return nil, errors.New("reqired fileds are missing")
 	}
@@ -32,12 +34,16 @@ func (s *UserService) Create(input dto.CreateUser) (*models.Users, error) {
 	if err != nil {
 		return nil, err
 	}
+	avatar, err := s.images.ResolveAvatar(ctx, input.Avatar)
+	if err != nil {
+		return nil, err
+	}
 	user := &models.Users{
 		FullName: input.FullName,
 		Password: string(hashedPassword),
 		Phone:    input.Phone,
 		Login:    input.Login,
-		Avatar:   input.Avatar,
+		Avatar:   avatar,
 		Role:     models.RoleUser,
 	}
 	if err := s.repo.Create(user); err != nil {
@@ -50,7 +56,7 @@ func (s *UserService) Create(input dto.CreateUser) (*models.Users, error) {
 }
 
 //UpdateUser date
-func (s *UserService)UserUpdate(id uint,input  dto.UpdateUserRequest) error{
+func (s *UserService)UserUpdate(ctx context.Context, id uint, input  dto.UpdateUserRequest) error{
 	userUpdates := make(map[string]interface{})
 
 	if input.FullName != nil {
@@ -70,7 +76,11 @@ func (s *UserService)UserUpdate(id uint,input  dto.UpdateUserRequest) error{
 		userUpdates["role"] = *input.Role
 	}
 	if input.Avatar != nil {
-		userUpdates["avatar"] = *input.Avatar
+		avatar, err := s.images.ResolveAvatar(ctx, *input.Avatar)
+		if err != nil {
+			return err
+		}
+		userUpdates["avatar"] = avatar
 	}
 	if len(userUpdates) == 0 {
 		return ErrNoFields

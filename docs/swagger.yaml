@@ -23,6 +23,10 @@ definitions:
     properties:
       description:
         type: string
+      images:
+        items:
+          type: string
+        type: array
       img:
         type: string
       price:
@@ -33,7 +37,6 @@ definitions:
         type: string
     required:
     - description
-    - img
     - price
     - room
     - title
@@ -49,12 +52,23 @@ definitions:
       date:
         $ref: '#/definitions/models.Hause'
     type: object
+  dto.HauseListResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/dto.HauseResponse'
+        type: array
+    type: object
   dto.HauseResponse:
     properties:
       description:
         type: string
       id:
         type: integer
+      images:
+        items:
+          type: string
+        type: array
       img:
         type: string
       price:
@@ -86,6 +100,10 @@ definitions:
     properties:
       description:
         type: string
+      images:
+        items:
+          type: string
+        type: array
       img:
         type: string
       price:
@@ -134,6 +152,11 @@ definitions:
         type: string
       id:
         type: integer
+      images:
+        description: all photos, Img is the cover
+        items:
+          type: string
+        type: array
       img:
         type: string
       price:
@@ -185,7 +208,9 @@ paths:
     post:
       consumes:
       - application/json
-      description: Создаёт новое объявление о доме. Все поля обязательны.
+      - multipart/form-data
+      description: Создаёт объявление. JSON (img — путь или ссылка) или multipart/form-data
+        (файлы в поле images). Фото сохраняются в Garage.
       parameters:
       - description: Данные дома
         in: body
@@ -311,6 +336,23 @@ paths:
       summary: Получить дом по ID
       tags:
       - hause
+  /hauses:
+    get:
+      description: Возвращает все не удалённые дома, новые сначала (ORDER BY id DESC).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.HauseListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Список домов
+      tags:
+      - hause
   /image-import:
     post:
       consumes:
@@ -339,6 +381,36 @@ paths:
           schema:
             $ref: '#/definitions/dto.ErrorResponse'
       summary: Загрузить фото по ссылке
+      tags:
+      - images
+  /image-upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Принимает файл с устройства, сохраняет в Garage и возвращает адрес
+        на этом сервере.
+      parameters:
+      - description: JPG, PNG, WEBP или GIF до 5 МБ
+        in: formData
+        name: image
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.ImportImageResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Загрузить фото файлом
       tags:
       - images
   /images/{name}:

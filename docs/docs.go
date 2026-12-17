@@ -17,9 +17,10 @@ const docTemplate = `{
     "paths": {
         "/hause-create": {
             "post": {
-                "description": "Создаёт новое объявление о доме. Все поля обязательны.",
+                "description": "Создаёт объявление. JSON (img — путь или ссылка) или multipart/form-data (файлы в поле images). Фото сохраняются в Garage.",
                 "consumes": [
-                    "application/json"
+                    "application/json",
+                    "multipart/form-data"
                 ],
                 "produces": [
                     "application/json"
@@ -212,6 +213,32 @@ const docTemplate = `{
                 }
             }
         },
+        "/hauses": {
+            "get": {
+                "description": "Возвращает все не удалённые дома, новые сначала (ORDER BY id DESC).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "hause"
+                ],
+                "summary": "Список домов",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.HauseListResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/image-import": {
             "post": {
                 "description": "Скачивает фото, сохраняет в Garage и возвращает адрес на этом сервере.",
@@ -234,6 +261,50 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/dto.ImportImageRequest"
                         }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ImportImageResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/image-upload": {
+            "post": {
+                "description": "Принимает файл с устройства, сохраняет в Garage и возвращает адрес на этом сервере.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "images"
+                ],
+                "summary": "Загрузить фото файлом",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "JPG, PNG, WEBP или GIF до 5 МБ",
+                        "name": "image",
+                        "in": "formData",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -487,7 +558,6 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "description",
-                "img",
                 "price",
                 "room",
                 "title"
@@ -495,6 +565,12 @@ const docTemplate = `{
             "properties": {
                 "description": {
                     "type": "string"
+                },
+                "images": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "img": {
                     "type": "string"
@@ -527,6 +603,17 @@ const docTemplate = `{
                 }
             }
         },
+        "dto.HauseListResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.HauseResponse"
+                    }
+                }
+            }
+        },
         "dto.HauseResponse": {
             "type": "object",
             "properties": {
@@ -535,6 +622,12 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "integer"
+                },
+                "images": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "img": {
                     "type": "string"
@@ -583,6 +676,12 @@ const docTemplate = `{
             "properties": {
                 "description": {
                     "type": "string"
+                },
+                "images": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "img": {
                     "type": "string"
@@ -657,6 +756,13 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "integer"
+                },
+                "images": {
+                    "description": "all photos, Img is the cover",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "img": {
                     "type": "string"

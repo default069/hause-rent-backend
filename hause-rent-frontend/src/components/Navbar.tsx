@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Building2, Menu, UserCircle2, X } from 'lucide-react';
+import { Building2, Menu, Plus, UserCircle2, X } from 'lucide-react';
 
 const LINKS = [
   { to: '/', label: 'Home' },
@@ -48,6 +48,14 @@ export const Navbar: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <Link
+            to="/create-hause"
+            aria-label="Add property"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-primary bg-brand-mint hover:bg-[#d2e9dc] h-10 min-w-10 justify-center px-2.5 sm:px-4 rounded-full transition-colors"
+          >
+            <Plus className="w-4 h-4 sm:hidden" />
+            <span className="hidden sm:inline">+ Add Property</span>
+          </Link>
+          <Link
             to="/account"
             aria-label="User profile"
             className="inline-flex items-center gap-2 text-sm font-medium text-brand-primary bg-brand-mint hover:bg-[#d2e9dc] h-10 min-w-10 justify-center px-2.5 sm:px-4 rounded-full"
@@ -74,6 +82,9 @@ export const Navbar: React.FC = () => {
               {l.label}
             </NavLink>
           ))}
+          <NavLink to="/create-hause" className={(s) => `${navClass(s)} py-3`}>
+            + Add Property
+          </NavLink>
         </nav>
       )}
     </header>

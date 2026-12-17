@@ -40,8 +40,11 @@ func (h *UserHandler) Create(c *gin.Context) {
 		})
 		return
 	} 
-	user, err := h.service.Create(req)
+	user, err := h.service.Create(c.Request.Context(), req)
 	if err != nil {
+		if writeImageError(c, err) {
+			return
+		}
 		if errors.Is(err, service.ErrAlreadyExists) {
 			c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
 			return
@@ -111,7 +114,10 @@ func (h *UserHandler) Update(c *gin.Context){
 		return
 	}
 	
-	if err := h.service.UserUpdate(uint(id), input); err != nil {
+	if err := h.service.UserUpdate(c.Request.Context(), uint(id), input); err != nil {
+		if writeImageError(c, err) {
+			return
+		}
 		if errors.Is(err, gorm.ErrRecordNotFound){
 			c.JSON(http.StatusNotFound, gin.H{"error":"user not found",})
 			return

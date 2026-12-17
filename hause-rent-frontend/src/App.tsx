@@ -8,6 +8,7 @@ import { BlogPage } from './pages/BlogPage';
 import { ContactsPage } from './pages/ContactsPage';
 import { LandlordsPage } from './pages/LandlordsPage';
 import { AccountPage } from './pages/AccountPage';
+import { CreateHauseRequestPage } from './pages/CreateHauseRequestPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/contacts" element={<ContactsPage />} />
             <Route path="/landlords" element={<LandlordsPage />} />
+            <Route path="/create-hause" element={<CreateHauseRequestPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route
               path="*"
